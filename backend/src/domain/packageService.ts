@@ -52,7 +52,7 @@ export class PackageService {
     }
     this.lockerService.reserveLocker(locker.id);
     let pickupCode = this.codeGenerator();
-    while (this.store.pickupCodes.has(pickupCode)) {
+    while (this.store.hasPickupCode(pickupCode)) {
       pickupCode = this.codeGenerator();
     }
     const pkg: Package = {
@@ -62,8 +62,7 @@ export class PackageService {
       pickupCode,
       storedAt: this.now(),
     };
-    this.store.packagesByLocker.set(locker.id, pkg);
-    this.store.pickupCodes.add(pickupCode);
+    this.store.savePackage(pkg);
     return { lockerId: locker.id, pickupCode };
   }
 
@@ -72,7 +71,7 @@ export class PackageService {
     if (!locker) {
       throw new LockerNotFoundError();
     }
-    const pkg = this.store.packagesByLocker.get(lockerId);
+    const pkg = this.store.getPackageByLocker(lockerId);
     if (!pkg) {
       throw new NoPackageInLockerError();
     }
@@ -80,8 +79,7 @@ export class PackageService {
       throw new InvalidPickupCodeError();
     }
     const storageCharge = calculateStorageCharge(pkg.storedAt, this.now(), this.config.fee);
-    this.store.packagesByLocker.delete(lockerId);
-    this.store.pickupCodes.delete(pickupCode);
+    this.store.deletePackageByLocker(lockerId);
     this.lockerService.releaseLocker(lockerId);
     return {
       packageId: pkg.id,

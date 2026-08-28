@@ -127,6 +127,22 @@ describe("API", () => {
     await request(app).get("/nope").expect(404);
   });
 
+  it("reports health status", async () => {
+    const { app } = makeApp();
+    const res = await request(app).get("/health").expect(200);
+    expect(res.body.status).toBe("ok");
+  });
+
+  it("returns 400 for malformed JSON body", async () => {
+    const { app } = makeApp();
+    const res = await request(app)
+      .post("/packages/store")
+      .set("Content-Type", "application/json")
+      .send('{"size":')
+      .expect(400);
+    expect(res.body.error).toContain("Malformed JSON");
+  });
+
   it("handles missing required fields", async () => {
     const { app } = makeApp();
     await request(app).post("/packages/retrieve").send({ lockerId: "x" }).expect(400);

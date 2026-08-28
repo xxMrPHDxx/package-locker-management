@@ -115,6 +115,19 @@ section h2 {
   gap: 12px;
 }
 
+.add-locker {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 160px 140px;
+  align-items: end;
+}
+
+@media (max-width: 480px) {
+  .add-locker {
+    grid-template-columns: 1fr;
+  }
+}
+
 .row {
   display: flex;
   align-items: center;

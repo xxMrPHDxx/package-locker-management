@@ -3,7 +3,6 @@ import type {
   LockerSize,
   RetrieveRequest,
   RetrieveResult,
-  StoreRequest,
   StoreResult,
 } from "@plm/shared";
 
@@ -25,7 +24,7 @@ export function createLocker(size: LockerSize): Promise<Locker> {
   return fetch(`${BASE}/lockers`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ size } satisfies StoreRequest),
+    body: JSON.stringify({ size }),
   }).then((res) => handle<Locker>(res));
 }
 

@@ -45,12 +45,20 @@ describe("Storage charges", () => {
     expect(storeAndRetrieve(5 * DAY_MS + 1)).toBe(7);
   });
 
+  it("charges 5X + 2X at exactly 6 days", () => {
+    expect(storeAndRetrieve(6 * DAY_MS)).toBe(7);
+  });
+
   it("charges 5X + 10X at exactly 10 days", () => {
     expect(storeAndRetrieve(10 * DAY_MS)).toBe(15);
   });
 
   it("charges 5X + 10X + 3X for first day of tier 3", () => {
     expect(storeAndRetrieve(10 * DAY_MS + 1)).toBe(18);
+  });
+
+  it("charges 5X + 10X at exactly 11 days", () => {
+    expect(storeAndRetrieve(11 * DAY_MS)).toBe(18);
   });
 
   it("charges 5X + 10X + 6X for 12 days", () => {

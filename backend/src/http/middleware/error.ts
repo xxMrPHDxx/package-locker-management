@@ -7,13 +7,8 @@ import {
 } from "../../domain/packageService.js";
 import { LockerNotFoundError } from "../../domain/lockerService.js";
 
-export class AppError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
+interface BodyParseError extends SyntaxError {
+  status: number;
 }
 
 export function notFoundHandler(_req: Request, res: Response): void {
@@ -21,8 +16,8 @@ export function notFoundHandler(_req: Request, res: Response): void {
 }
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
-  if (err instanceof AppError) {
-    res.status(err.status).json({ error: err.message });
+  if (isBodyParseError(err)) {
+    res.status(400).json({ error: "Malformed JSON in request body" });
     return;
   }
   if (err instanceof ZodError) {
@@ -46,4 +41,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
   res.status(500).json({ error: "Internal server error" });
+}
+
+function isBodyParseError(err: unknown): err is BodyParseError {
+  return err instanceof SyntaxError && (err as BodyParseError).status === 400;
 }

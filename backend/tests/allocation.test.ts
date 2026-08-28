@@ -55,4 +55,24 @@ describe("Locker allocation", () => {
     }
     expect(codes.size).toBe(4);
   });
+
+  it("regenerates pickup code when generated code collides with existing one", () => {
+    const store = new MemoryStore();
+    const lockerService = new LockerService(store);
+    lockerService.createLocker("SMALL");
+    lockerService.createLocker("SMALL");
+    let calls = 0;
+    const codeGenerator = () => (calls++ === 0 ? "ABC123" : "XYZ789");
+    const packageService = new PackageService(
+      store,
+      lockerService,
+      defaultConfig(),
+      undefined,
+      codeGenerator,
+    );
+    const first = packageService.storePackage("SMALL");
+    expect(first.pickupCode).toBe("ABC123");
+    const second = packageService.storePackage("SMALL");
+    expect(second.pickupCode).toBe("XYZ789");
+  });
 });

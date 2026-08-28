@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { Locker } from "@plm/shared";
-import { listLockers } from "../api/client";
-import { sizeLabel } from "../constants";
+import type { Locker, LockerSize } from "@plm/shared";
+import { createLocker, listLockers } from "../api/client";
+import { SIZES, sizeLabel } from "../constants";
 
 interface Props {
   refreshKey: number;
@@ -10,12 +10,35 @@ interface Props {
 export function LockerBoard({ refreshKey }: Props) {
   const [lockers, setLockers] = useState<Locker[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [newSize, setNewSize] = useState<LockerSize>("SMALL");
+  const [adding, setAdding] = useState(false);
+
+  async function refresh() {
+    try {
+      setLockers(await listLockers());
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
 
   useEffect(() => {
-    listLockers()
-      .then(setLockers)
-      .catch((err: Error) => setError(err.message));
+    void refresh();
   }, [refreshKey]);
+
+  async function handleAdd(event: React.FormEvent) {
+    event.preventDefault();
+    setAdding(true);
+    setError(null);
+    try {
+      await createLocker(newSize);
+      await refresh();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setAdding(false);
+    }
+  }
 
   const small = lockers.filter((l) => l.size === "SMALL");
   const medium = lockers.filter((l) => l.size === "MEDIUM");
@@ -48,6 +71,21 @@ export function LockerBoard({ refreshKey }: Props) {
           </div>
         ))}
       </div>
+      <form onSubmit={handleAdd} className="form add-locker">
+        <label>
+          Add locker
+          <select value={newSize} onChange={(e) => setNewSize(e.target.value as LockerSize)}>
+            {SIZES.map((s) => (
+              <option key={s} value={s}>
+                {sizeLabel(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" disabled={adding}>
+          {adding ? "Adding..." : "Add locker"}
+        </button>
+      </form>
     </section>
   );
 }
